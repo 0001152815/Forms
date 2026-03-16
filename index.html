@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulário de Cadastro</title>
+</head>
+<body>
+
+    <h1>Cadastro de Aluno</h1>
+
+    <form>
+
+        <!-- Dados Pessoais -->
+        <fieldset>
+            <legend>Dados Pessoais</legend>
+
+            <label for="nome">Nome Completo:</label><br>
+            <input type="text" id="nome" name="nome" required><br><br>
+
+            <label for="email">E-mail:</label><br>
+            <input type="email" id="email" name="email" required><br><br>
+			
+			<label for="senha">Senha:</label><br>
+            <input type="text" id="senha" name="senha"><br><br>
+
+            <label for="telefone">Telefone:</label><br>
+            <input type="tel" id="telefone" name="telefone"><br><br>
+
+            <label for="data_nascimento">Data de Nascimento:</label><br>
+            <input type="date" id="data_nascimento" name="data_nascimento"><br><br>
+
+            <label for="estado">Estado:</label><br>
+            <select id="estado" name="estado">
+                <option value="">Selecione</option>
+                <option value="minas">Minas Gerais</option>
+                <option value="parana">Paraná</option>
+                <option value="goias">Goiás</option>
+				<option value="rio">Rio de janeiro</option>
+				<option value="bahia">Bahia</option>
+            </select><br>
+			
+			<label>Gênero:</label><br>
+            <input type="radio" name="genero" value="masculino"> Masculino<br>
+            <input type="radio" name="genero" value="feminino"> Feminino<br>
+            <input type="radio" name="genero" value="pni"> Prefiro não informar
+
+
+        </fieldset>
+
+        <br>
+
+        <!-- Informações Acadêmicas -->
+        <fieldset>
+            <legend>Informações Acadêmicas</legend>
+
+            <label for="curso">Curso:</label><br>
+                <input type="checkbox" name="design" value="1">Design</input><br>
+                <input type="checkbox" name="programacao" value="2">Programação</input><br>
+                <input type="checkbox" name="redes" value="3">Redes de Computadores</input><br>
+				<input type="checkbox" name="banco" value="4">Banco de Dados</input><br>
+				<input type="checkbox" name="ia" value="5">Inteligência Artificial</input><br>
+            </select>
+
+            <br><br>
+
+            <label>Turno:</label><br>
+            <input type="radio" name="turno" value="matutino"> Matutino<br>
+            <input type="radio" name="turno" value="vespertino"> Vespertino<br>
+            <input type="radio" name="turno" value="noturno"> Noturno
+
+        </fieldset>
+
+        <br>
+
+        <!-- Informações Extras -->
+        <fieldset>
+            <legend>Informações Adicionais</legend>
+
+            <label for="experiencia">Experiência com programação:</label><br>
+            <textarea id="experiencia" name="experiencia" rows="4" cols="40"></textarea>
+			
+			<br><br>
+			
+			<label for="file">Selecione o arquivo:</label><br>
+		<input type="file" id="file" name="file">
+		
+
+
+            <br><br>
+
+            <input type="checkbox" name="termos" required>
+            Declaro que li e aceito os termos.
+
+        </fieldset>
+
+        <br>
+
+        <!-- Botões e upload de arquivo -->
+        <button type="submit">Enviar Cadastro</button>
+        <button type="reset">Limpar Formulário</button><br>
+
+    </form>
+
+</body>
+</html>
