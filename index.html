@@ -2,104 +2,132 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Formulário de Cadastro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Aluno Pro</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; max-width: 800px; margin: 20px auto; padding: 20px; background-color: #f0f2f5; }
+        section { background: white; padding: 20px; margin-bottom: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2, h3 { color: #1a73e8; border-bottom: 2px solid #e8f0fe; padding-bottom: 10px; }
+        .campo { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #444; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        button { background-color: #1a73e8; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.2s; }
+        button:hover { background-color: #1557b0; }
+        .resultado { margin-top: 15px; padding: 15px; background: #f8f9fa; border-left: 4px solid #1a73e8; border-radius: 4px; min-height: 40px; word-wrap: break-word; }
+        .erro { color: #d93025; border-left-color: #d93025; }
+    </style>
 </head>
 <body>
 
-    <h1>Cadastro de Aluno</h1>
+    <section id="formulario-aluno">
+        <h2>Cadastro de Aluno</h2>
+        <div class="campo">
+            <label>Nome Completo:</label>
+            <input type="text" id="nome" placeholder="Nome do aluno">
+        </div>
+        <div class="campo">
+            <label>Logradouro (Rua):</label>
+            <input type="text" id="logradouro" placeholder="Será preenchido pelo CEP">
+        </div>
+    </section>
 
-    <form>
+    <section>
+        <h3> Localizar Endereço</h3>
+        <div class="campo">
+            <input type="text" id="cep-input" placeholder="Digite o CEP (apenas números)">
+        </div>
+        <button onclick="buscarCEP()">Consultar e Preencher</button>
+        <div id="resultado-cep" class="resultado">Aguardando consulta...</div>
+    </section>
 
-        <!-- Dados Pessoais -->
-        <fieldset>
-            <legend>Dados Pessoais</legend>
+    <section>
+        <h3> Consultar Empresa</h3>
+        <div class="campo">
+            <input type="text" id="cnpj-input" placeholder="Digite o CNPJ">
+        </div>
+        <button onclick="buscarCNPJ()">Verificar Dados</button>
+        <div id="resultado-cnpj" class="resultado">Aguardando consulta...</div>
+    </section>
 
-            <label for="nome">Nome Completo:</label><br>
-            <input type="text" id="nome" name="nome" required><br><br>
+    <section>
+        <h3> Minha Conexão</h3>
+        <button onclick="buscarIP()">Onde estou agora?</button>
+        <div id="resultado-ip" class="resultado">Aguardando detecção...</div>
+    </section>
 
-            <label for="email">E-mail:</label><br>
-            <input type="email" id="email" name="email" required><br><br>
-			
-			<label for="senha">Senha:</label><br>
-            <input type="text" id="senha" name="senha"><br><br>
+    <script>
+        // --- FUNÇÃO BUSCAR CEP ---
+        async function buscarCEP() {
+            const cep = document.getElementById('cep-input').value.replace(/\D/g, '');
+            const divResultado = document.getElementById('resultado-cep');
+            
+            if (cep.length !== 8) {
+                divResultado.innerHTML = "Por favor, digite um CEP válido com 8 dígitos.";
+                return;
+            }
 
-            <label for="telefone">Telefone:</label><br>
-            <input type="tel" id="telefone" name="telefone"><br><br>
+            divResultado.innerHTML = "Buscando...";
 
-            <label for="data_nascimento">Data de Nascimento:</label><br>
-            <input type="date" id="data_nascimento" name="data_nascimento"><br><br>
+            try {
+                const response = await fetch(`https://brasilapi.com.br/api/cep/v1/${cep}`);
+                if (!response.ok) throw new Error('CEP não encontrado.');
+                
+                const data = await response.json();
+                
+                // Exibe o resultado na div
+                divResultado.innerHTML = `<strong>Cidade:</strong> ${data.city} - ${data.state}<br><strong>Bairro:</strong> ${data.neighborhood}<br><strong>Rua:</strong> ${data.street}`;
+                
+                // Preenche o campo de logradouro lá no topo do formulário
+                document.getElementById('logradouro').value = data.street;
+            } catch (error) {
+                divResultado.innerHTML = `<span class="erro">Erro: ${error.message}</span>`;
+            }
+        }
 
-            <label for="estado">Estado:</label><br>
-            <select id="estado" name="estado">
-                <option value="">Selecione</option>
-                <option value="minas">Minas Gerais</option>
-                <option value="parana">Paraná</option>
-                <option value="goias">Goiás</option>
-				<option value="rio">Rio de janeiro</option>
-				<option value="bahia">Bahia</option>
-            </select><br>
-			
-			<label>Gênero:</label><br>
-            <input type="radio" name="genero" value="masculino"> Masculino<br>
-            <input type="radio" name="genero" value="feminino"> Feminino<br>
-            <input type="radio" name="genero" value="pni"> Prefiro não informar
+        // --- FUNÇÃO BUSCAR CNPJ ---
+        async function buscarCNPJ() {
+            const cnpj = document.getElementById('cnpj-input').value.replace(/\D/g, '');
+            const divResultado = document.getElementById('resultado-cnpj');
 
+            if (!cnpj) {
+                divResultado.innerHTML = "Digite um CNPJ.";
+                return;
+            }
 
-        </fieldset>
+            divResultado.innerHTML = "Consultando...";
 
-        <br>
+            try {
+                const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`);
+                if (!response.ok) throw new Error('CNPJ não encontrado ou inválido.');
 
-        <!-- Informações Acadêmicas -->
-        <fieldset>
-            <legend>Informações Acadêmicas</legend>
+                const data = await response.json();
+                divResultado.innerHTML = `<strong>Razão Social:</strong> ${data.razao_social}<br><strong>Status:</strong> ${data.descricao_situacao_cadastral}`;
+            } catch (error) {
+                divResultado.innerHTML = `<span class="erro">Erro ao buscar CNPJ.</span>`;
+            }
+        }
 
-            <label for="curso">Curso:</label><br>
-                <input type="checkbox" name="design" value="1">Design</input><br>
-                <input type="checkbox" name="programacao" value="2">Programação</input><br>
-                <input type="checkbox" name="redes" value="3">Redes de Computadores</input><br>
-				<input type="checkbox" name="banco" value="4">Banco de Dados</input><br>
-				<input type="checkbox" name="ia" value="5">Inteligência Artificial</input><br>
-            </select>
+        // --- FUNÇÃO BUSCAR IP ---
+        async function buscarIP() {
+            const divResultado = document.getElementById('resultado-ip');
+            divResultado.innerHTML = "Detectando rede...";
 
-            <br><br>
+            try {
+                // Usando uma API alternativa e rápida
+                const response = await fetch('https://ipapi.co/json/');
+                const data = await response.json();
+                
+                if(data.error) throw new Error("Falha ao localizar IP.");
 
-            <label>Turno:</label><br>
-            <input type="radio" name="turno" value="matutino"> Matutino<br>
-            <input type="radio" name="turno" value="vespertino"> Vespertino<br>
-            <input type="radio" name="turno" value="noturno"> Noturno
-
-        </fieldset>
-
-        <br>
-
-        <!-- Informações Extras -->
-        <fieldset>
-            <legend>Informações Adicionais</legend>
-
-            <label for="experiencia">Experiência com programação:</label><br>
-            <textarea id="experiencia" name="experiencia" rows="4" cols="40"></textarea>
-			
-			<br><br>
-			
-			<label for="file">Selecione o arquivo:</label><br>
-		<input type="file" id="file" name="file">
-		
-
-
-            <br><br>
-
-            <input type="checkbox" name="termos" required>
-            Declaro que li e aceito os termos.
-
-        </fieldset>
-
-        <br>
-
-        <!-- Botões e upload de arquivo -->
-        <button type="submit">Enviar Cadastro</button>
-        <button type="reset">Limpar Formulário</button><br>
-
-    </form>
-
+                divResultado.innerHTML = `
+                    <strong>IP:</strong> ${data.ip}<br>
+                    <strong>Local:</strong> ${data.city}, ${data.region} (${data.country_name})<br>
+                    <strong>Provedor:</strong> ${data.org}
+                `;
+            } catch (error) {
+                divResultado.innerHTML = `<span class="erro">Não foi possível obter os dados do IP.</span>`;
+            }
+        }
+    </script>
 </body>
 </html>
